@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>星海漂流城 · 绘本卡通版</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- Top Left Header -->
+    <header class="hud-header">
+      <div class="title-block">
+        <div class="eyebrow">CEL-SHADED 3D STORYBOOK WORLD</div>
+        <h1>星海漂流城 · 绘本版</h1>
+        <p class="subtitle">自由拖拽切换视角 · 点击巨鲸、天文台、灯塔、小屋、瀑布、人物或水面触发奇观</p>
+      </div>
+      <div class="discovery-pill" id="discovery-pill">
+        <span class="dot"></span>
+        <span>已唤醒奇观 <strong id="discovery-count">0</strong> / <span id="discovery-total">9</span></span>
+      </div>
+    </header>
+
+    <!-- Interactive Hover Tooltip -->
+    <div id="hover-tooltip" class="hover-tooltip hidden">
+      <span class="tooltip-icon" id="tooltip-icon">✨</span>
+      <div>
+        <div class="tooltip-title" id="tooltip-title"></div>
+        <div class="tooltip-hint" id="tooltip-hint"></div>
+      </div>
+    </div>
+
+    <!-- Poetic Event Toast -->
+    <div id="event-toast" class="event-toast hidden">
+      <span id="event-toast-text"></span>
+    </div>
+
+    <!-- Bottom Control Dock -->
+    <nav class="hud-dock">
+      <div class="dock-group" aria-label="机位视角">
+        <button class="dock-btn active" data-camera="orbit">全景巡航</button>
+        <button class="dock-btn" data-camera="town">鲸背小镇</button>
+        <button class="dock-btn" data-camera="hero">沧海仰望</button>
+        <button class="dock-btn" data-camera="top">星河俯瞰</button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="dock-group" aria-label="天光氛围">
+        <button class="dock-btn active" data-mood="dawn">晴朗白昼</button>
+        <button class="dock-btn" data-mood="twilight">暮光金海</button>
+        <button class="dock-btn" data-mood="aurora">极光星夜</button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="dock-group" aria-label="快捷奇观">
+        <button class="dock-btn accent" id="btn-spout" title="唤醒巨鲸喷泉">🐳 鲸鸣</button>
+        <button class="dock-btn accent" id="btn-lanterns" title="放飞孔明灯">🏮 天灯</button>
+        <button class="dock-btn" id="btn-import-glb" title="导入 Blender 精模 (.glb / .gltf)">📦 精模</button>
+        <button class="dock-btn icon-btn" id="btn-audio" title="开启/关闭空灵音效">🔇</button>
+      </div>
+    </nav>
+
+    <!-- Blender GLB Drag & Drop Overlay -->
+    <div id="drop-overlay" class="drop-overlay hidden">
+      <div class="drop-card">
+        <div class="drop-icon">🧊</div>
+        <div class="drop-title">松开鼠标导入 Blender 精模（.glb / .gltf）</div>
+        <div class="drop-sub">自动适配比例、保留海洋与极光光影及点击交互</div>
+      </div>
+    </div>
+
+    <!-- GLB Slot Selection Modal -->
+    <div id="glb-modal" class="glb-modal hidden">
+      <div class="glb-modal-card">
+        <h3>接入 Blender 精模（GLB / GLTF）</h3>
+        <p id="glb-modal-desc">选择要替换的场景槽位，或直接把 .glb 文件拖入窗口：</p>
+        <div class="slot-grid">
+          <button class="slot-btn" data-slot="whale">🐳 替换巨鲸本体<span>whale.glb</span></button>
+          <button class="slot-btn" data-slot="observatory">🔭 替换星仪天文台<span>observatory.glb</span></button>
+          <button class="slot-btn" data-slot="lighthouse">🗼 替换鲸首灯塔<span>lighthouse.glb</span></button>
+          <button class="slot-btn" data-slot="city">🏰 替换整座鲸背城<span>city.glb</span></button>
+        </div>
+        <input type="file" id="glb-file-input" accept=".glb,.gltf" hidden />
+        <div class="modal-footer">
+          <span class="modal-tip">也可将上述文件名放入 <code>public/models/</code> 启动自动加载</span>
+          <button class="dock-btn" id="glb-modal-close">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

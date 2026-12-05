@@ -1,0 +1,487 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #030712;
+  color: #eef6ff;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* Header */
+.hud-header {
+  position: fixed;
+  top: 24px;
+  left: 28px;
+  z-index: 20;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title-block {
+  text-shadow: 0 4px 20px rgba(0, 8, 28, 0.75);
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: rgba(125, 228, 255, 0.82);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.title-block h1 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  background: linear-gradient(135deg, #ffffff 0%, #c8f1ff 55%, #ffd996 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: rgba(215, 232, 255, 0.74);
+  letter-spacing: 0.04em;
+}
+
+body.mood-dawn .title-block {
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.65);
+}
+
+body.mood-dawn .eyebrow {
+  color: rgba(15, 62, 118, 0.85);
+}
+
+body.mood-dawn .title-block h1 {
+  background: linear-gradient(135deg, #0b264a 0%, #164d8c 65%, #2b6cb0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.mood-dawn .subtitle {
+  color: rgba(18, 48, 86, 0.84);
+}
+
+.discovery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(8, 18, 42, 0.56);
+  border: 1px solid rgba(126, 224, 255, 0.26);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 12px;
+  color: rgba(226, 244, 255, 0.9);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.discovery-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5ef2ff;
+  box-shadow: 0 0 10px #5ef2ff;
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.65; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+/* Hover Tooltip */
+.hover-tooltip {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(7, 16, 38, 0.78);
+  border: 1px solid rgba(130, 230, 255, 0.38);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 18px rgba(72, 219, 255, 0.16);
+  transform: translate(16px, -50%);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.hover-tooltip.hidden {
+  opacity: 0;
+  transform: translate(16px, -42%) scale(0.96);
+}
+
+.tooltip-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.tooltip-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.tooltip-hint {
+  font-size: 11px;
+  color: rgba(154, 228, 255, 0.85);
+  margin-top: 2px;
+}
+
+/* Event Toast */
+.event-toast {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  pointer-events: none;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(10, 22, 50, 0.78);
+  border: 1px solid rgba(255, 214, 140, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff6e0;
+  font-size: 13px;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 194, 92, 0.16);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.event-toast.hidden {
+  opacity: 0;
+  transform: translate(-50%, 10px);
+}
+
+/* Bottom Dock */
+.hud-dock {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(7, 16, 36, 0.66);
+  border: 1px solid rgba(145, 216, 255, 0.24);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+
+.dock-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(160, 215, 255, 0.2);
+}
+
+.dock-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(215, 234, 255, 0.8);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+
+.dock-btn:hover {
+  color: #ffffff;
+  background: rgba(120, 206, 255, 0.16);
+}
+
+.dock-btn:active,
+.dock-btn.is-pressing {
+  transform: scale(0.93);
+}
+
+.dock-btn.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(64, 186, 255, 0.34), rgba(128, 108, 255, 0.34));
+  border-color: rgba(132, 224, 255, 0.45);
+  box-shadow: 0 0 16px rgba(72, 204, 255, 0.22);
+}
+
+.dock-btn.accent {
+  color: #ffe8bd;
+  background: rgba(255, 185, 86, 0.12);
+  border-color: rgba(255, 198, 112, 0.28);
+}
+
+.dock-btn.accent:hover {
+  background: rgba(255, 185, 86, 0.25);
+  border-color: rgba(255, 212, 138, 0.55);
+  color: #ffffff;
+}
+
+.dock-btn.icon-btn {
+  padding: 7px 11px;
+  font-size: 14px;
+}
+
+/* Blender GLB Drop Overlay & Slot Modal */
+.drop-overlay,
+.glb-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 10, 26, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity 0.2s ease;
+}
+
+.drop-overlay.hidden,
+.glb-modal.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.drop-card {
+  padding: 36px 52px;
+  border-radius: 24px;
+  border: 2px dashed rgba(120, 224, 255, 0.65);
+  background: rgba(10, 24, 54, 0.78);
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.drop-icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.drop-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.drop-sub {
+  margin-top: 6px;
+  font-size: 13px;
+  color: rgba(185, 225, 255, 0.8);
+}
+
+.glb-modal-card {
+  width: min(480px, calc(100vw - 32px));
+  padding: 24px 26px;
+  border-radius: 20px;
+  background: rgba(9, 20, 46, 0.92);
+  border: 1px solid rgba(132, 220, 255, 0.32);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.glb-modal-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.glb-modal-card p {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: rgba(200, 226, 255, 0.78);
+}
+
+.slot-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.slot-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(135, 214, 255, 0.24);
+  background: rgba(24, 48, 94, 0.48);
+  color: #eef6ff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.slot-btn span {
+  font-size: 11px;
+  color: rgba(140, 216, 255, 0.78);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.slot-btn:hover {
+  border-color: rgba(126, 232, 255, 0.65);
+  background: rgba(42, 86, 152, 0.62);
+  transform: translateY(-1px);
+}
+
+.modal-footer {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modal-tip {
+  font-size: 11px;
+  color: rgba(180, 214, 255, 0.7);
+}
+
+.modal-tip code {
+  color: #9ceeff;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+/* Cinematic Douyin Recording Mode (?record=1) — 100% Clean Pure 3D Visuals (Zero Text/UI) */
+body.record-mode .hud-header,
+body.record-mode .hud-dock,
+body.record-mode .discovery-pill,
+body.record-mode .hover-tooltip,
+body.record-mode .event-toast {
+  display: none !important;
+}
+
+@media (max-width: 780px) {
+  .hud-header {
+    top: 14px;
+    left: 16px;
+  }
+  .title-block h1 {
+    font-size: 22px;
+  }
+  .hud-dock {
+    bottom: 14px;
+    border-radius: 20px;
+    padding: 8px;
+  }
+  .dock-divider {
+    display: none;
+  }
+}
+
+
+/* Light Frosted Storybook UI for Daytime Cel-Shaded Mood */
+body.mood-dawn .discovery-pill {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(40, 110, 185, 0.22);
+  color: #163d6b;
+  box-shadow: 0 6px 20px rgba(24, 78, 138, 0.14);
+}
+
+body.mood-dawn .discovery-pill .dot {
+  background: #ff7a45;
+  box-shadow: 0 0 8px rgba(255, 122, 69, 0.6);
+}
+
+body.mood-dawn .hud-dock {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 30px rgba(22, 74, 132, 0.18);
+}
+
+body.mood-dawn .dock-btn {
+  color: #21456e;
+}
+
+body.mood-dawn .dock-btn:hover {
+  background: rgba(58, 142, 232, 0.14);
+  color: #0e2e54;
+}
+
+body.mood-dawn .dock-btn.active {
+  background: linear-gradient(135deg, #3a96f5, #2272d6);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(34, 114, 214, 0.34);
+}
+
+body.mood-dawn .dock-btn.accent {
+  background: rgba(255, 146, 72, 0.16);
+  color: #b84a18;
+}
+
+body.mood-dawn .dock-divider {
+  background: rgba(33, 69, 110, 0.16);
+}
+
+body.mood-dawn .event-toast {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(58, 142, 232, 0.28);
+  color: #153b66;
+  box-shadow: 0 8px 24px rgba(22, 74, 132, 0.16);
+}
+
+body.mood-dawn .hover-tooltip {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(58, 142, 232, 0.3);
+  box-shadow: 0 10px 26px rgba(22, 74, 132, 0.18);
+}
+
+body.mood-dawn .tooltip-title {
+  color: #123359;
+}
+
+body.mood-dawn .tooltip-hint {
+  color: #3a689c;
+}
